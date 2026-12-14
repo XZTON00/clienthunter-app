@@ -1,0 +1,212 @@
+/* ClientHunter - black minimal.
+   References: workouts app (glass tiles, big numerals, floating pill nav), dark UI kit (buttons, chips, segmented, toasts),
+   React Bits (spotlight card, count-up, blur text, shiny text), MotionSites (ambient light, soft glass),
+   Impeccable rules (tinted neutrals, ease-out-expo, transform/opacity only, 44px targets, reduced motion). */
+
+@font-face{font-family:"Outfit";src:url(../fonts/outfit.woff2) format("woff2");font-weight:100 900;font-display:swap}
+
+:root{
+  color-scheme:dark;
+  --bg:#000;
+  --s1:#0b0b0d;--s2:#121215;--s3:#1a1a1f;
+  --line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.18);
+  --tx:#f5f5f7;--mu:#8e8e98;--mu2:#5e5e68;
+  --ac:#ff4d8d;            /* single restrained accent (from the UI kit) */
+  --ok:#4ade80;--warn:#f5a524;--err:#ff6b6b;
+  --r:26px;--r2:16px;
+  --ease:cubic-bezier(.16,1,.3,1);   /* ease-out-expo, no bounce */
+  --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;background:none;color:var(--tx);font:400 15px/1.45 "Outfit",system-ui,sans-serif;
+  padding:var(--sat) 0 calc(112px + var(--sab));overscroll-behavior:none;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+.i{flex:none;display:block}
+a{color:var(--tx);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
+
+/* ambient light image behind the header (MotionSites-style gradient overlay) */
+.glow{position:absolute;inset:0 0 auto 0;height:340px;z-index:-1;pointer-events:none;opacity:.55;
+  background:url(../img/glow.webp) center top/cover no-repeat;
+  -webkit-mask-image:linear-gradient(#000 30%,transparent);mask-image:linear-gradient(#000 30%,transparent)}
+main{position:relative;max-width:640px;margin:auto;padding:22px 18px 8px}
+
+/* ---------- type ---------- */
+h1{margin:0;font-size:clamp(32px,9.4vw,40px);line-height:1.05;font-weight:600;letter-spacing:-.03em}
+h3{margin:0;font-size:19px;font-weight:600;letter-spacing:-.01em}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:20px;min-height:76px}
+.top .s{margin-top:8px}
+.s{color:var(--mu);font-size:13.5px;margin:3px 0;word-break:break-word}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);font-weight:500}
+.num{font-variant-numeric:tabular-nums;font-weight:600;letter-spacing:-.03em;line-height:1}
+.mono{font-family:var(--mono)}
+.sec{margin:26px 4px 10px}
+
+/* ---------- tiles (glass) + spotlight (React Bits SpotlightCard) ---------- */
+.tile{position:relative;overflow:hidden;border-radius:var(--r);padding:16px;margin:0 0 12px;
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.018) 60%);
+  border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.tile::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .5s var(--ease);
+  background:radial-gradient(220px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.11),transparent 65%)}
+.tile.lit::before{opacity:1}
+.tile>*{position:relative}
+.bento{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.bento .tile{margin:0}.bento .wide{grid-column:1/-1}
+.tile.sq{aspect-ratio:1/1;display:flex;flex-direction:column;justify-content:space-between}
+.tile.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px}
+.big{font-size:44px;font-variant-numeric:normal}.big sup{font-size:15px;font-weight:400;color:var(--mu);letter-spacing:0;margin-left:4px;vertical-align:baseline;position:relative;top:0}
+.lbl{font-size:16px;font-weight:500}
+.tl{display:flex;justify-content:space-between;align-items:flex-start}
+
+/* ring */
+.ring{position:relative;width:52px;height:52px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:3.5;stroke-linecap:round}
+.ring .tr{stroke:rgba(255,255,255,.14)}
+.ring .pg{stroke:var(--tx);transition:stroke-dashoffset 1s var(--ease)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.ring.sm{width:42px;height:42px}.ring.sm b{font-size:14px}.ring.sm circle{stroke-width:3}
+
+/* activity dot grid (3 months, like the workouts heatmap) */
+.dg{display:flex;justify-content:space-between;gap:10px;margin:2px 4px 16px}
+.dm{flex:1}
+.dm .eyebrow{display:block;margin-bottom:10px;text-align:left;font-size:13px;letter-spacing:0;text-transform:none;color:var(--tx);font-weight:500}
+.dd{display:grid;grid-template-rows:repeat(7,6px);grid-auto-flow:column;grid-auto-columns:6px;gap:5px;justify-content:start}
+.dd i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.12)}
+.dd i.a1{background:rgba(255,255,255,.45)}.dd i.a2{background:rgba(255,255,255,.75)}.dd i.a3{background:#fff;box-shadow:0 0 8px rgba(255,255,255,.6)}
+.dd i.td{outline:1px solid rgba(255,255,255,.55);outline-offset:2px}
+.dd i.fu{background:rgba(255,255,255,.05)}
+
+/* ---------- buttons (UI kit: filled white / outline / ghost) ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;margin:0;
+  border-radius:999px;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--tx);
+  font-weight:500;font-size:15px;cursor:pointer;transition:transform .35s var(--ease),background .25s,opacity .25s,border-color .25s}
+.btn:active{transform:scale(.96);background:rgba(255,255,255,.09)}
+.btn.p{background:#fff;color:#000;border-color:#fff;font-weight:600}
+.btn.p:active{background:#e6e6e6}
+.btn.d{color:var(--err);border-color:rgba(255,107,107,.35);background:transparent}
+.btn.t{border-color:transparent;background:transparent;color:var(--mu)}
+.btn.ic{width:44px;padding:0}
+.btn.rb{width:46px;height:46px;min-height:46px;padding:0;background:rgba(255,255,255,.07);border-color:var(--line)}
+.btn.blk{width:100%;min-height:52px;font-size:16px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.r{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.r .grow{flex:1}
+
+/* ShinyText (React Bits) - used while something is running */
+.shiny{background:linear-gradient(110deg,rgba(0,0,0,.45) 35%,#000 50%,rgba(0,0,0,.45) 65%);background-size:220% 100%;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shine 1.8s linear infinite}
+.btn:not(.p) .shiny{background-image:linear-gradient(110deg,rgba(255,255,255,.4) 35%,#fff 50%,rgba(255,255,255,.4) 65%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text}
+@keyframes shine{from{background-position:150% 0}to{background-position:-50% 0}}
+
+/* ---------- chips, segmented control ---------- */
+.chip{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:999px;font-size:12.5px;font-weight:500;
+  border:1px solid var(--line2);color:var(--mu);white-space:nowrap}
+.chip.new{color:var(--tx)}
+.chip.pitched{color:var(--tx);border-color:rgba(255,255,255,.4)}
+.chip.sent{background:#fff;color:#000;border-color:#fff}
+.chip.replied{color:var(--ac);border-color:rgba(255,77,141,.55);background:rgba(255,77,141,.1)}
+.chip.dot::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}
+.seg{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--s1);border:1px solid var(--line);overflow-x:auto;scrollbar-width:none;margin:0 0 14px}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:1;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:none;color:var(--mu);font-weight:500;font-size:14px;white-space:nowrap;cursor:pointer;transition:background .3s var(--ease),color .3s}
+.seg button.on{background:#fff;color:#000}
+
+/* ---------- lead card ---------- */
+.lead .nm{font-size:17px;font-weight:600;letter-spacing:-.01em;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.ct{display:flex;align-items:center;gap:8px;color:var(--mu);font-size:13.5px;margin:7px 0 0;min-width:0}
+.ct span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ct.free{white-space:normal}
+.ln{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:13.5px;color:var(--tx)}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0 2px}
+
+/* ---------- fields (UI kit) ---------- */
+label{display:block;font-size:12.5px;color:var(--mu);margin:14px 2px 6px;font-weight:500}
+input,textarea{width:100%;background:var(--s1);color:var(--tx);border:1px solid var(--line);border-radius:var(--r2);padding:0 14px;min-height:50px;margin:0;outline:0;
+  transition:border-color .25s,background .25s}
+textarea{padding:13px 14px;resize:vertical;line-height:1.5}
+input{margin-top:0}
+.tile>input+textarea,.tile>textarea{margin-top:8px}
+input::placeholder,textarea::placeholder{color:var(--mu2)}
+input:focus,textarea:focus{border-color:rgba(255,255,255,.6);background:var(--s2)}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;margin-top:6px}
+.sw button{width:52px;height:30px;border-radius:999px;border:1px solid var(--line2);background:var(--s2);position:relative;padding:0;cursor:pointer;transition:background .3s var(--ease)}
+.sw button::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--mu);transition:transform .35s var(--ease),background .3s}
+.sw button[aria-checked=true]{background:#fff;border-color:#fff}
+.sw button[aria-checked=true]::after{transform:translateX(22px);background:#000}
+
+pre{margin:12px 0 0;background:var(--s1);border:1px solid var(--line);border-radius:var(--r2);padding:12px 14px;white-space:pre-wrap;word-break:break-word;
+  max-height:46vh;overflow:auto;font:12.5px/1.55 var(--mono);color:#d4d4da}
+pre:empty{display:none}
+
+/* ---------- chat ---------- */
+.bo,.bi{max-width:86%;padding:10px 14px;margin:8px 0;white-space:pre-wrap;word-break:break-word;font-size:14.5px}
+.bo small,.bi small{display:block;font-size:11.5px;margin-bottom:4px;opacity:.65}
+.bo{margin-left:auto;background:#f2f2f4;color:#000;border-radius:20px 20px 6px 20px}
+.bi{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03));border:1px solid var(--line);border-radius:20px 20px 20px 6px}
+.cr{display:flex;align-items:center;gap:14px;cursor:pointer;padding:14px 16px}
+.av{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:600;font-size:17px;background:var(--s3);border:1px solid var(--line2)}
+.cr .mid{flex:1;min-width:0}
+.cr .nm{font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cr .pv{color:var(--mu);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.cr .tm{font-size:12px;color:var(--mu);white-space:nowrap}
+.empty{display:grid;place-items:center;gap:12px;text-align:center;padding:44px 20px;color:var(--mu)}
+.empty .i{opacity:.5}
+
+/* ---------- nav: floating glass pill ---------- */
+nav{position:fixed;left:50%;bottom:calc(14px + var(--sab));transform:translateX(-50%);z-index:20;width:min(calc(100vw - 28px),420px);
+  display:flex;gap:4px;padding:6px;border-radius:999px;background:rgba(16,16,19,.72);
+  -webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);
+  border:1px solid var(--line2);box-shadow:0 10px 40px rgba(0,0,0,.7)}
+nav button{flex:1;min-height:52px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;background:none;color:var(--mu);
+  cursor:pointer;padding:0;transition:flex .5s var(--ease),background .3s,color .3s;overflow:hidden}
+nav button .l{max-width:0;opacity:0;font-size:14px;font-weight:500;white-space:nowrap;transition:max-width .5s var(--ease),opacity .3s}
+nav button.on{flex:1.9;background:rgba(255,255,255,.12);color:#fff}
+nav button.on .l{max-width:80px;opacity:1}
+nav button:active{transform:scale(.95)}
+
+/* ---------- sheets (dialog) ---------- */
+dialog{width:100%;max-width:640px;margin:auto auto 0;border:1px solid var(--line2);border-bottom:0;border-radius:30px 30px 0 0;padding:20px 18px calc(20px + var(--sab));
+  background:var(--s1);color:var(--tx);max-height:90vh;overflow:auto;outline:0}
+dialog[open]{animation:sheet .55s var(--ease)}
+dialog::backdrop{background:rgba(0,0,0,.66);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:fade .4s}
+.dh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+dialog textarea{margin-top:12px}
+dialog .grab{width:38px;height:4px;border-radius:4px;background:var(--line2);margin:-8px auto 14px}
+#q .r{flex-direction:row-reverse}#q .r .btn{flex:1}
+#q p{white-space:pre-wrap;color:var(--mu);margin:8px 0 0;font-size:14.5px}
+#q input{margin-top:14px}
+@keyframes sheet{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+/* ---------- toasts (UI kit alerts) ---------- */
+#tt{position:fixed;left:0;right:0;top:calc(var(--sat) + 10px);z-index:60;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 14px;pointer-events:none}
+.toast{pointer-events:auto;display:flex;gap:10px;align-items:flex-start;max-width:420px;width:100%;padding:13px 16px;border-radius:20px;font-size:14px;line-height:1.4;
+  background:rgba(20,20,24,.88);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid var(--line2);animation:tin .5s var(--ease);word-break:break-word}
+.toast.ok{border-color:rgba(74,222,128,.45);background:rgba(16,40,26,.9)}.toast.ok .i{color:var(--ok)}
+.toast.er{border-color:rgba(255,107,107,.5);background:rgba(48,18,18,.92)}.toast.er .i{color:var(--err)}
+.toast.out{animation:tout .35s var(--ease) forwards}
+@keyframes tin{from{transform:translateY(-16px);opacity:0}to{transform:none;opacity:1}}
+@keyframes tout{to{transform:translateY(-10px);opacity:0}}
+
+/* ---------- motion: entry stagger + blur text (React Bits BlurText / AnimatedList) ---------- */
+#v.enter .rise{animation:rise .7s var(--ease) both;animation-delay:calc(var(--i,0)*55ms)}
+#v.enter .bt span{animation:blurin .8s var(--ease) both;animation-delay:calc(var(--w,0)*70ms)}
+.bt span{display:inline-block;white-space:pre}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes blurin{from{opacity:0;filter:blur(10px);transform:translateY(10px)}to{opacity:1;filter:blur(0);transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- platforms ---------- */
+[hidden]{display:none!important}
+.pr{display:flex;align-items:center;min-height:50px;border-bottom:1px solid var(--line)}
+.pr:last-child{border-bottom:0}
+.pr .pn{flex:1;font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pr .chip{min-width:58px;justify-content:center}
+.prow{padding:12px 14px;margin:0 0 8px}
+.prow .ph{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.prow .nm2{font-weight:500;font-size:16px;display:flex;align-items:center;flex-wrap:wrap}
+.prow .seg{margin-bottom:0}.prow .seg button{min-height:36px;padding:0 10px;font-size:13px}
+.ptot{position:sticky;bottom:-8px;margin:14px -4px -8px;padding:14px 4px 8px;background:linear-gradient(transparent,var(--s1) 35%);text-align:center;color:var(--mu);font-size:14px}
